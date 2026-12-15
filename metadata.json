@@ -1,0 +1,6 @@
+{
+  "name": "Internship Verification Demo",
+  "description": "Educational QR-based internship certificate verification portal and secure administrator dashboard. Where Data Meets Intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
