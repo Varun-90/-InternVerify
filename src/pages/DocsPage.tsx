@@ -30,11 +30,18 @@ CREATE TABLE IF NOT EXISTS verification_logs (
 );`;
 
 const ENV_EXAMPLE_SNIPPET = `# .env.example — Never commit secrets or service-role keys
-APP_URL="https://your-deployment-url.example"
+APP_URL="https://your-deployment-url.vercel.app"
 VITE_APP_NAME="InternVerify"
 
-# Firebase configuration is managed via firebase-applet-config.json
-# Administrator credentials and service-role keys are NEVER exposed to client code.`;
+# For Vercel deployments using your own Firebase project:
+VITE_FIREBASE_API_KEY="your-web-api-key"
+VITE_FIREBASE_AUTH_DOMAIN="your-project.firebaseapp.com"
+VITE_FIREBASE_PROJECT_ID="your-project-id"
+VITE_FIREBASE_STORAGE_BUCKET="your-project.firebasestorage.app"
+VITE_FIREBASE_MESSAGING_SENDER_ID="1234567890"
+VITE_FIREBASE_APP_ID="1:1234567890:web:abcdef"
+# Leave blank to use the "(default)" Firestore database
+VITE_FIREBASE_DATABASE_ID=""`;
 
 export function DocsPage() {
   return (

@@ -62,11 +62,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err: unknown) {
-      const message =
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
+      const rawMessage =
         err instanceof Error ? err.message : 'Unable to complete sign-in. Please try again.';
-      if (!message.includes('popup-closed-by-user')) {
-        setAuthError(message);
+
+      if (code === 'auth/popup-closed-by-user' || rawMessage.includes('popup-closed-by-user')) {
+        return;
       }
+
+      if (code === 'auth/unauthorized-domain' || rawMessage.includes('unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setAuthError(
+          `Domain "${host}" is not authorized in Firebase Authentication. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains (or configure your own VITE_FIREBASE_* variables in Vercel).`
+        );
+        return;
+      }
+
+      if (code === 'auth/popup-blocked' || rawMessage.includes('popup-blocked')) {
+        setAuthError(
+          'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.'
+        );
+        return;
+      }
+
+      if (rawMessage.includes('requests-from-referer') || rawMessage.includes('API_KEY_HTTP_REFERRER_BLOCKED')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setAuthError(
+          `Firebase API key referrer restriction blocked "${host}". Set your own Firebase project's VITE_FIREBASE_* environment variables in Vercel and allow this domain.`
+        );
+        return;
+      }
+
+      setAuthError(rawMessage);
     }
   };
 
